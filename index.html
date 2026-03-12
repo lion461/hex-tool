@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>HEX TOOL by Lion</title>
+
+<style>
+body{
+    background:#0f172a;
+    color:white;
+    font-family:monospace;
+    text-align:center;
+    padding:20px;
+}
+
+textarea{
+    width:90%;
+    height:200px;
+    background:#020617;
+    color:#22c55e;
+    border:1px solid #334155;
+    padding:10px;
+}
+
+button{
+    padding:10px 20px;
+    margin:5px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+#output{
+    white-space:pre-wrap;
+    text-align:left;
+    margin-top:20px;
+    background:#020617;
+    padding:15px;
+    border:1px solid #334155;
+}
+</style>
+
+</head>
+<body>
+
+<h1>🌸 HEX TOOL by Lion 🌸</h1>
+
+<p>Dán text chứa block ``` ```</p>
+
+<textarea id="input"></textarea><br>
+
+<button onclick="prog()">prog</button>
+<button onclick="launcher()">launcher</button>
+<button onclick="oprog()">oprog</button>
+<button onclick="olau()">olau</button>
+<button onclick="all()">all</button>
+
+<div id="output"></div>
+
+<script>
+
+function getBlocks(text){
+    return [...text.matchAll(/```([\s\S]*?)```/g)].map(x=>x[1]);
+}
+
+function formatHex(hexText){
+
+    let clean = hexText.replace(/[^0-9a-fA-F]/g,'')
+
+    let bytes=[]
+
+    for(let i=0;i<clean.length;i+=2){
+        let b=clean.substr(i,2)
+        if(b.length==2) bytes.push(b)
+    }
+
+    let BYTES_PER_LINE=16
+    let LINES_PER_BLOCK=6
+
+    let lines=[]
+    for(let i=0;i<bytes.length;i+=BYTES_PER_LINE){
+        lines.push(bytes.slice(i,i+BYTES_PER_LINE).join(" "))
+    }
+
+    let formatted=""
+    for(let i=0;i<lines.length;i+=LINES_PER_BLOCK){
+        let block=lines.slice(i,i+LINES_PER_BLOCK)
+        formatted+=block.join("\n")+"\n\n"
+    }
+
+    return {
+        text:formatted.trim(),
+        total_bytes:bytes.length,
+        total_blocks:Math.ceil(lines.length/LINES_PER_BLOCK)
+    }
+}
+
+function prog(){
+
+    let text=document.getElementById("input").value
+    let blocks=getBlocks(text)
+
+    if(blocks.length==0){
+        output("❌ Không tìm thấy block")
+        return
+    }
+
+    let r=formatHex(blocks[0])
+
+    output(
+`=== INJECT ===
+
+${r.text}
+
+=== THỐNG KÊ ===
+Tổng byte : ${r.total_bytes}
+Số đoạn   : ${r.total_blocks}`
+)
+
+}
+
+function launcher(){
+
+    let text=document.getElementById("input").value
+    let blocks=getBlocks(text)
+
+    if(blocks.length<2){
+        output("❌ Không có launcher")
+        return
+    }
+
+    let r=formatHex(blocks[1])
+
+    output(
+`=== LAUNCHER ===
+
+${r.text}`
+)
+
+}
+
+function oprog(){
+
+    let text=document.getElementById("input").value
+    let blocks=getBlocks(text)
+
+    if(blocks.length==0){
+        output("❌ Không tìm thấy block")
+        return
+    }
+
+    let r=formatHex(blocks[0])
+
+    output(r.text)
+
+}
+
+function olau(){
+
+    let text=document.getElementById("input").value
+    let blocks=getBlocks(text)
+
+    if(blocks.length<2){
+        output("❌ Không có launcher")
+        return
+    }
+
+    let r=formatHex(blocks[1])
+
+    output(r.text)
+
+}
+
+function all(){
+
+    let text=document.getElementById("input").value
+    let blocks=getBlocks(text)
+
+    if(blocks.length==0){
+        output("❌ Không tìm thấy block")
+        return
+    }
+
+    let r=formatHex(blocks[0])
+
+    let result=
+`=== INJECT ===
+
+${r.text}`
+
+    if(blocks.length>1){
+
+        let l=formatHex(blocks[1])
+
+        result+=`
+
+=== LAUNCHER ===
+
+${l.text}`
+    }
+
+    result+=`
+
+=== THỐNG KÊ ===
+Tổng byte : ${r.total_bytes}
+Số đoạn   : ${r.total_blocks}`
+
+    output(result)
+
+}
+
+function output(t){
+    document.getElementById("output").textContent=t
+}
+
+</script>
+
+</body>
+</html>
